@@ -8,40 +8,24 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: profile-cards-output
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      # GITHUB_TOKEN only sees public data, so private repos never reach the card.
+      - uses: stats-organization/github-readme-stats-action@v2.1.1
         with:
-          persist-credentials: false
+          card: stats
+          options: username=${{ github.repository_owner }}&show_icons=true&rank_icon=percentile&hide_border=true
+          path: dist/stats.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Test dashboard
-        run: python3 -m unittest discover -s tests -v
-
-      - name: Restore daily rank history
-        run: |
-          mkdir -p dist
-          if git ls-remote --exit-code origin refs/heads/output > /dev/null; then
-            git fetch --no-tags --depth=1 origin refs/heads/output
-            files=$(git ls-tree --name-only FETCH_HEAD -- history.json)
-            if [[ -n "$files" ]]; then
-              git show FETCH_HEAD:history.json > dist/history.json
-            fi
-          else
-            status=$?
-            # Only a missing branch (first publication) starts an empty history.
-            [[ "$status" == 2 ]] || exit "$status"
-          fi
-
-      - name: Render public dashboard
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/profile_dashboard.py --out dist
+      - uses: stats-organization/github-readme-stats-action@v2.1.1
+        with:
+          card: stats
+          options: username=${{ github.repository_owner }}&show_icons=true&rank_icon=percentile&hide_border=true&theme=github_dark
+          path: dist/stats-dark.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       # Kept on a separate branch so bot commits stay out of main and its contributors list.
       - name: Publish to output branch
