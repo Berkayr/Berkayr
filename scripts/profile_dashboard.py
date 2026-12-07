@@ -127,7 +127,7 @@ def generate(data, out):
     path = out / "history.json"
     previous = json.loads(path.read_text()) if path.exists() else data.get("history", [])
     history = update_history(previous, today, totals)
-    images = render(today, daily, commits, hours, history, next_goal(totals), streaks(daily, today))
+    images = render(history, next_goal(totals))
     for name, svg in images.items():
         (out / name).write_text(svg, encoding="utf-8")
     temporary = path.with_suffix(".tmp")

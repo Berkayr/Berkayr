@@ -87,10 +87,11 @@ class DashboardTests(unittest.TestCase):
             folder = Path(tmp)
             data = {"date": DAY.isoformat(), "repositories": [], "followers": 0}
             dashboard.generate(data, folder)
-            self.assertIn("First observation", (folder / "rank.svg").read_text())
+            self.assertNotIn(" since ", (folder / "stats.svg").read_text())
             data["date"] = (DAY + activity.DAY).isoformat()
             dashboard.generate(data, folder)
             self.assertEqual(len(json.loads((folder / "history.json").read_text())), 2)
+            self.assertIn(" since ", (folder / "stats.svg").read_text())
             (folder / "history.json").write_text("broken")
             with self.assertRaises(ValueError):
                 dashboard.generate(data, folder)
@@ -119,8 +120,8 @@ class DashboardTests(unittest.TestCase):
             expected = json.loads((folder / "history.json").read_text())[-1]
             self.assertEqual(expected["grade"], "C+")
             self.assertEqual(expected["commits_12m"], 495)
-            self.assertIn("318 timestamped commits", (folder / "rhythm.svg").read_text())
-            self.assertEqual({f.name for f in folder.glob("*.svg")}, {"rank.svg", "activity.svg", "rhythm.svg"})
+            self.assertIn("Top 83.8%", (folder / "stats.svg").read_text())
+            self.assertEqual({f.name for f in folder.glob("*.svg")}, {"stats.svg"})
             for svg in folder.glob("*.svg"):
                 self.assertEqual(ET.parse(svg).getroot().get("role"), "img")
                 self.assertIn("/output/" + svg.name, (ROOT / "README.md").read_text())
