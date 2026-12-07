@@ -120,8 +120,8 @@ class DashboardTests(unittest.TestCase):
             expected = json.loads((folder / "history.json").read_text())[-1]
             self.assertEqual(expected["grade"], "C+")
             self.assertEqual(expected["commits_12m"], 495)
-            self.assertIn("Top 83.8%", (folder / "stats.svg").read_text())
-            self.assertEqual({f.name for f in folder.glob("*.svg")}, {"stats.svg"})
+            self.assertIn(">83.8%<", (folder / "stats.svg").read_text())
+            self.assertEqual({f.name for f in folder.glob("*.svg")}, {"stats.svg", "stats-dark.svg"})
             for svg in folder.glob("*.svg"):
                 self.assertEqual(ET.parse(svg).getroot().get("role"), "img")
                 self.assertIn("/output/" + svg.name, (ROOT / "README.md").read_text())
