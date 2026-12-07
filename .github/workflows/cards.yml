@@ -12,13 +12,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: Platane/snk/svg-only@v3
-        with:
-          github_user_name: ${{ github.repository_owner }}
-          outputs: |
-            dist/snake.svg
-            dist/snake-dark.svg?palette=github-dark
-
       # GITHUB_TOKEN only sees public data, so private repos never reach the card.
       - uses: stats-organization/github-readme-stats-action@v2.1.1
         with:
